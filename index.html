@@ -739,7 +739,7 @@ const ICONS = {
 const TABS=[['log','Log'],['over','Overview'],['hist','History'],['save','Savings'],['more','More']];
 function renderShell(){
   $('#tabs').innerHTML = TABS.map(([id,l])=>`<button data-act="tab" data-arg="${id}" class="${UI.tab===id?'on':''}" aria-label="${l}"><span class="ic">${ICONS[id]}</span>${l}</button>`).join('');
-  $('#rail').innerHTML = `<div class="brand"><div class="mark">${esc((S.profile.name||'K')[0].toUpperCase())}</div><div><div class="name">${esc(S.profile.name||'Karen')}'s Money</div><div class="sub">Your money, in one place</div></div></div>` + TABS.map(([id,l])=>`<button data-act="tab" data-arg="${id}" class="${UI.tab===id?'on':''}">${ICONS[id]}${l}</button>`).join('') + `<div class="foot">${statusPillHTML()}</div>`;
+  $('#rail').innerHTML = `<div class="brand"><div class="mark">${esc((S.profile.name||'K')[0].toUpperCase())}</div><div><div class="name">${esc(S.profile.name||'Karen')}'s Money</div><div class="sub">Your money, in one place</div></div></div>` + TABS.map(([id,l])=>`<button data-act="tab" data-arg="${id}" class="${UI.tab===id?'on':''}">${ICONS[id]}${l}</button>`).join('') + `<div class="foot">${barPill()}</div>`;
   $('#brandName').textContent = `${S.profile.name||'Karen'}'s Money`;
 }
 function render(){
@@ -1288,7 +1288,8 @@ function statusPillHTML(size=''){
   const [cls,label,title]=map[st];
   return `<button class="savepill ${cls} ${size}" data-act="save-open" title="${esc(title)}" aria-label="${esc(title)}"><span class="ic">${cls==='busy'?'<i class="spin"></i>':cls==='ok'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':cls==='bad'?'!':'<svg viewBox="0 0 24 24"><path d="M5 5h11l3 3v11H5z"/><path d="M8 5v5h7V5M8 19v-5h8v5"/></svg>'}</span>${label}</button>`;
 }
-function renderSaveStatus(){ const t=$('#topSave'); if(t) t.innerHTML=statusPillHTML(); const rf=$('#rail .foot'); if(rf) rf.innerHTML=statusPillHTML(); $$('.savepill.sm').forEach(x=>{ x.outerHTML=statusPillHTML('sm'); }); if(UI.saveSheet) openSaveSheet(true); }
+function barPill(){ const st=syncState(); return (st==='ok'||st==='busy')? '' : statusPillHTML(); } // only shown when something needs her attention
+function renderSaveStatus(){ const t=$('#topSave'); if(t) t.innerHTML=barPill(); const rf=$('#rail .foot'); if(rf) rf.innerHTML=barPill(); $$('.savepill.sm').forEach(x=>{ x.outerHTML=statusPillHTML('sm'); }); if(UI.saveSheet) openSaveSheet(true); }
 function openSaveSheet(refresh=false){
   const st=syncState(); const lb=S.settings.lastBackup;
   const head = { ok:['✓','All saved','On this '+(isPhone?'phone':'device')+' and in your Google Sheet. Last synced '+agoText(SY.last)+'.'], busy:['…','Saving','Sending your latest changes to the Google Sheet.'], pending:['💾','Saved on this '+(isPhone?'phone':'device'),'Nothing is lost. It will sync to the sheet as soon as there is a connection.'], offline:['💾','Saved on this '+(isPhone?'phone':'device'),'The sheet could not be reached just now. Last synced '+agoText(SY.last)+'.'], access:['!','The sheet is not answering','Check that the link is right and the script is deployed for Anyone. Your entries are safe on this device.'], local:['💾','Saved on this '+(isPhone?'phone':'device'),'Not connected to the Google Sheet yet, so the laptop will not see these entries.'] }[st];
